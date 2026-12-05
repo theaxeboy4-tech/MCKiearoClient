@@ -1,6 +1,7 @@
 package com.kiearo.client.gui;
 
 import com.kiearo.client.config.ClientConfig;
+import net.minecraft.client.Minecraft;
 import com.kiearo.client.keybinds.KeybindHandler;
 import com.kiearo.client.modules.Category;
 import com.kiearo.client.modules.Module;

@@ -21,8 +21,8 @@ public class XRay extends BlockESP {
                 || s.is(net.minecraft.world.level.block.Blocks.DEEPSLATE_DIAMOND_ORE)
                 || s.is(net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS);
         if (rare) return diamonds.bool();
-        return other.bool() && s.is(BlockTags.COAL_ORES.key().isFor(null) ? BlockTags.COAL_ORES : BlockTags.COAL_ORES)
-                || other.bool() && (s.is(net.minecraft.world.level.block.Blocks.IRON_ORE)
+        if (!other.bool()) return false;
+        return s.is(BlockTags.COAL_ORES) || (s.is(net.minecraft.world.level.block.Blocks.IRON_ORE)
                 || s.is(net.minecraft.world.level.block.Blocks.DEEPSLATE_IRON_ORE)
                 || s.is(net.minecraft.world.level.block.Blocks.GOLD_ORE)
                 || s.is(net.minecraft.world.level.block.Blocks.DEEPSLATE_GOLD_ORE)
