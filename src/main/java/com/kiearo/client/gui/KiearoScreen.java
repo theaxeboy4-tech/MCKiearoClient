@@ -45,6 +45,10 @@ public class KiearoScreen extends Screen {
     private Setting dragSetting;
     private int dragX, dragW;
 
+    private final int[] scroll = new int[3];
+    private final int[] maxScroll = new int[3];
+    private final int[] colXs = new int[3];
+    private int colWid, colTop, colBottom;
     private final Map<Object, Float> anims = new HashMap<>();
     private final List<Hit> hits = new ArrayList<>();
     private final String version;
@@ -208,26 +212,44 @@ public class KiearoScreen extends Screen {
         int colW = (W - 24 - gap * (cats.length - 1)) / cats.length;
         int top = y0 + 44;
         int limit = y0 + H - 58;
+        int viewTop = top + 22;
+        int viewH = limit - viewTop;
+        colWid = colW;
+        colTop = viewTop;
+        colBottom = limit;
         for (int i = 0; i < cats.length; i++) {
             int cx = x0 + 12 + i * (colW + gap);
+            colXs[i] = cx;
             rrect(g, cx, top, colW, 18, 4, DARKRED);
             boldCenter(g, cats[i].name(), cx + colW / 2, top + 5, WHITE);
-            int ry = top + 22;
-            for (Module m : ModuleManager.all()) {
-                if (m.getCategory() != cats[i] || !matches(m)) continue;
-                if (ry + 20 > limit) break;
-                boolean hover = !modal && mx >= cx && mx < cx + colW && my >= ry && my < ry + 20;
+            List<Module> rows = new ArrayList<>();
+            for (Module m : ModuleManager.all()) if (m.getCategory() == cats[i] && matches(m)) rows.add(m);
+            int content = rows.size() * 22;
+            maxScroll[i] = Math.max(0, content - viewH);
+            scroll[i] = Math.max(0, Math.min(scroll[i], maxScroll[i]));
+            g.enableScissor(cx - 1, viewTop, cx + colW + 1, limit);
+            for (int r = 0; r < rows.size(); r++) {
+                Module m = rows.get(r);
+                int ry = viewTop - scroll[i] + r * 22;
+                if (ry + 20 < viewTop || ry > limit) continue;
+                int vy0 = Math.max(ry, viewTop), vy1 = Math.min(ry + 20, limit);
+                boolean hover = !modal && mx >= cx && mx < cx + colW && my >= vy0 && my < vy1;
                 rrect(g, cx, ry, colW, 20, 4, hover ? PANEL_HOVER : PANEL);
                 if (m.isEnabled()) rrect(g, cx, ry + 3, 2, 14, 1, RED);
                 text(g, m.getName(), cx + 8, ry + 6, m.isEnabled() ? WHITE : GRAY);
-                int tx = cx + colW - 8 - 22;
+                int tx = cx + colW - 8 - 22 - (maxScroll[i] > 0 ? 3 : 0);
                 toggle(g, m, tx, ry + 5, m.isEnabled());
                 if (m.getKey() > 0) {
                     String k = KeyNames.name(m.getKey());
                     text(g, k, tx - 6 - font.width(k), ry + 6, GRAY);
                 }
-                if (!modal && live) hit(cx, ry, colW, 20, m::toggle, () -> openSettings(m));
-                ry += 22;
+                if (!modal && live && vy1 > vy0) hit(cx, vy0, colW, vy1 - vy0, m::toggle, () -> openSettings(m));
+            }
+            g.disableScissor();
+            if (maxScroll[i] > 0) {
+                int barH = Math.max(12, viewH * viewH / (viewH + maxScroll[i]));
+                int barY = viewTop + (int) ((viewH - barH) * (scroll[i] / (float) maxScroll[i]));
+                rrect(g, cx + colW - 3, barY, 2, barH, 1, RED);
             }
         }
 
@@ -356,6 +378,19 @@ public class KiearoScreen extends Screen {
             return true;
         }
         return super.mouseReleased(e);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+        if (settingsModule != null || closing) return true;
+        if (my < colTop || my > colBottom) return true;
+        for (int i = 0; i < colXs.length; i++) {
+            if (mx >= colXs[i] && mx < colXs[i] + colWid) {
+                scroll[i] = Math.max(0, Math.min(maxScroll[i], scroll[i] - (int) (sy * 22)));
+                break;
+            }
+        }
+        return true;
     }
 
     @Override

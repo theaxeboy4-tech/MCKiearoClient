@@ -56,4 +56,6 @@ public abstract class Module {
     protected void onEnable() {}
     protected void onDisable() {}
     public void onTick(Minecraft mc) {}
+    /** Runs at the START of each client tick (before the player moves). */
+    public void onPreTick(Minecraft mc) {}
 }

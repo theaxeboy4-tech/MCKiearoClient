@@ -2,6 +2,9 @@ package com.kiearo.client.modules;
 
 import com.kiearo.client.KiearoClient;
 import com.kiearo.client.config.ClientConfig;
+import com.kiearo.client.modules.combat.*;
+import com.kiearo.client.modules.creative.*;
+import com.kiearo.client.modules.movement.*;
 import net.minecraft.client.Minecraft;
 
 import java.util.ArrayList;
@@ -12,11 +15,56 @@ public class ModuleManager {
 
     public static void init() {
         MODULES.clear();
+        // PVP
+        MODULES.add(new KillAura());
+        MODULES.add(new ClickAura());
+        MODULES.add(new CrystalAura());
+        MODULES.add(new Reach());
+        MODULES.add(new Velocity());
+        MODULES.add(new AutoTotem());
+        MODULES.add(new AutoArmor());
+        MODULES.add(new Aimbot());
+        MODULES.add(new Triggerbot());
+        MODULES.add(new Criticals());
+        MODULES.add(new AutoClicker());
+        MODULES.add(new Hitboxes());
+        // CREATIVE
+        MODULES.add(new CreativeKillerPOT());
+        MODULES.add(new KBStick());
+        MODULES.add(new GodSword());
+        MODULES.add(new GodPickaxe());
+        MODULES.add(new GodBow());
+        MODULES.add(new GodArmor());
+        MODULES.add(new GodApples());
+        MODULES.add(new TotemPack());
+        MODULES.add(new CrystalPack());
+        MODULES.add(new Nuker());
+        MODULES.add(new AutoMine());
+        // ETC
         MODULES.add(new Fly());
         MODULES.add(new NoFall());
+        MODULES.add(new Speed());
+        MODULES.add(new AutoSprint());
+        MODULES.add(new Step());
+        MODULES.add(new Spider());
+        MODULES.add(new Jesus());
+        MODULES.add(new Fullbright());
+        MODULES.add(new BoatFly());
+        MODULES.add(new EntitySpeed());
+        MODULES.add(new AntiAFK());
+        MODULES.add(new AutoRespawn());
+        MODULES.add(new Glide());
+        MODULES.add(new HighJump());
+        MODULES.add(new FastClimb());
     }
 
     public static List<Module> all() { return MODULES; }
+
+    @SuppressWarnings("unchecked")
+    public static <T extends Module> T get(Class<T> c) {
+        for (Module m : MODULES) if (c.isInstance(m)) return (T) m;
+        return null;
+    }
 
     public static void applyConfig() {
         for (Module m : MODULES) {
@@ -37,8 +85,24 @@ public class ModuleManager {
         for (Module m : MODULES) m.setEnabled(false);
     }
 
+    private static boolean ready(Minecraft mc) {
+        return ClientConfig.data.activated && mc.player != null && mc.level != null && mc.gameMode != null;
+    }
+
+    public static void preTick(Minecraft mc) {
+        if (!ready(mc)) return;
+        for (Module m : MODULES) {
+            if (!m.isEnabled()) continue;
+            try { m.onPreTick(mc); }
+            catch (Throwable t) {
+                KiearoClient.LOG.error("Module " + m.getName() + " crashed, disabling", t);
+                m.setEnabled(false);
+            }
+        }
+    }
+
     public static void tick(Minecraft mc) {
-        if (!ClientConfig.data.activated || mc.player == null || mc.level == null) return;
+        if (!ready(mc)) return;
         for (Module m : MODULES) {
             if (!m.isEnabled()) continue;
             try { m.onTick(mc); }

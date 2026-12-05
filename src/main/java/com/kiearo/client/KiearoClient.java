@@ -19,6 +19,10 @@ public class KiearoClient implements ClientModInitializer {
         ModuleManager.init();
         ModuleManager.applyConfig();
         ActivationCommand.register();
+        ClientTickEvents.START_CLIENT_TICK.register(client -> {
+            try { ModuleManager.preTick(client); }
+            catch (Throwable t) { LOG.error("Pre-tick error", t); }
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             try {
                 KeybindHandler.tick(client);
@@ -31,6 +35,6 @@ public class KiearoClient implements ClientModInitializer {
             ModuleManager.saveToConfig();
             ClientConfig.save();
         });
-        LOG.info("Kiearo-client loaded");
+        LOG.info("Kiearo-client loaded with {} modules", ModuleManager.all().size());
     }
 }
