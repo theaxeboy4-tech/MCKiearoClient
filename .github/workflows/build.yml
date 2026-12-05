@@ -13,7 +13,20 @@ jobs:
         with:
           gradle-version: 9.2.0
       - run: gradle build --stacktrace
+      - name: Diagnose rendering API locations (only matters if build failed)
+        if: always()
+        run: |
+          echo "--- Searching cached jars for rendering classes ---"
+          find ~/.gradle/caches -iname "*.jar" 2>/dev/null | while read f; do
+            unzip -l "$f" 2>/dev/null | grep -iE "WorldRenderEvents\.class|WorldRenderContext\.class" | sed "s|^|$f -> |"
+          done
+          echo "--- RenderType / RenderLayer candidates ---"
+          find ~/.gradle/caches -iname "*.jar" 2>/dev/null | while read f; do
+            unzip -l "$f" 2>/dev/null | grep -iE "net/minecraft/client/renderer/RenderType\.class|net/minecraft/client/renderer/RenderLayer\.class" | sed "s|^|$f -> |"
+          done
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: Kiearo-client
           path: build/libs/*.jar
+          if-no-files-found: ignore
