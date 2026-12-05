@@ -1,6 +1,7 @@
 package com.kiearo.client.keybinds;
 
 import com.kiearo.client.config.ClientConfig;
+import com.kiearo.client.gui.KiearoScreen;
 import com.kiearo.client.modules.Module;
 import com.kiearo.client.modules.ModuleManager;
 import net.minecraft.client.Minecraft;
@@ -9,11 +10,6 @@ import org.lwjgl.glfw.GLFW;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Polls GLFW directly so per-module keys can be changed freely at runtime.
- * Keys only fire when no screen is open (so typing in chat never toggles modules).
- * Everything is blocked until the client is activated.
- */
 public class KeybindHandler {
     private static final Set<Integer> down = new HashSet<>();
 
@@ -22,10 +18,7 @@ public class KeybindHandler {
         long handle = mc.getWindow().handle();
         boolean canFire = mc.screen == null && mc.player != null && ClientConfig.data.activated;
 
-        // GUI key (GUI itself is added in Stage 3)
-        edge(handle, ClientConfig.data.guiKey, canFire, () -> {
-            // TODO Stage 3: mc.setScreen(new KiearoScreen());
-        });
+        edge(handle, ClientConfig.data.guiKey, canFire, () -> mc.setScreen(new KiearoScreen()));
 
         for (Module m : ModuleManager.all()) {
             int k = m.getKey();
@@ -44,7 +37,6 @@ public class KeybindHandler {
         }
     }
 
-    /** Returns the module already using this key, or null. */
     public static Module conflict(int key, Module except) {
         for (Module m : ModuleManager.all()) if (m != except && m.getKey() == key) return m;
         return null;

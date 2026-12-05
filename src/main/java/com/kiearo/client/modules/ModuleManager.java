@@ -12,7 +12,8 @@ public class ModuleManager {
 
     public static void init() {
         MODULES.clear();
-        MODULES.add(new ExampleModule());
+        MODULES.add(new Fly());
+        MODULES.add(new NoFall());
     }
 
     public static List<Module> all() { return MODULES; }
@@ -21,7 +22,6 @@ public class ModuleManager {
         for (Module m : MODULES) {
             boolean en = ClientConfig.data.enabled.getOrDefault(m.getName(), false);
             int key = ClientConfig.data.keys.getOrDefault(m.getName(), -1);
-            // modules never run before activation
             m.restore(en && ClientConfig.data.activated, key);
         }
     }
