@@ -16,6 +16,7 @@ jobs:
       - name: Diagnose rendering API locations (only matters if build failed)
         if: always()
         run: |
+          set +e
           echo "--- Top-level classes directly in net/minecraft/client/renderer/ ---"
           find ~/.gradle/caches -iname "*.jar" 2>/dev/null | while read f; do
             match=$(unzip -l "$f" 2>/dev/null | grep -E "net/minecraft/client/renderer/[A-Za-z0-9_$]+\.class$")
@@ -40,6 +41,8 @@ jobs:
               echo "$match"
             fi
           done
+          echo "--- done ---"
+          exit 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
