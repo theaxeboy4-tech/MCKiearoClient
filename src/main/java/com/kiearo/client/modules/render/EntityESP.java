@@ -1,7 +1,7 @@
 package com.kiearo.client.modules.render;
 
 import com.kiearo.client.settings.Setting;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 

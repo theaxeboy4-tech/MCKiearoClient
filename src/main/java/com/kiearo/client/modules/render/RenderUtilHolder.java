@@ -1,7 +1,7 @@
 package com.kiearo.client.modules.render;
 
 import com.kiearo.client.utils.RenderUtil;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.world.phys.AABB;
 
 /** Thin indirection so ESP subclasses don't each need the RenderUtil import list. */
