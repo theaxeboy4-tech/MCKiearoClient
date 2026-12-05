@@ -5,6 +5,10 @@ import com.kiearo.client.config.ClientConfig;
 import com.kiearo.client.modules.combat.*;
 import com.kiearo.client.modules.creative.*;
 import com.kiearo.client.modules.movement.*;
+import com.kiearo.client.modules.movement2.*;
+import com.kiearo.client.modules.render.*;
+import com.kiearo.client.modules.utility.*;
+import com.kiearo.client.modules.pvp2.*;
 import net.minecraft.client.Minecraft;
 
 import java.util.ArrayList;
@@ -28,6 +32,9 @@ public class ModuleManager {
         MODULES.add(new Criticals());
         MODULES.add(new AutoClicker());
         MODULES.add(new Hitboxes());
+        MODULES.add(new BowAimbot());
+        MODULES.add(new FastBow());
+        MODULES.add(new AnchorAura());
         // CREATIVE
         MODULES.add(new CreativeKillerPOT());
         MODULES.add(new KBStick());
@@ -56,6 +63,44 @@ public class ModuleManager {
         MODULES.add(new Glide());
         MODULES.add(new HighJump());
         MODULES.add(new FastClimb());
+        // --- render / ESP ---
+        MODULES.add(new PlayerESP());
+        MODULES.add(new MobESP());
+        MODULES.add(new ItemESP());
+        MODULES.add(new ChestESP());
+        MODULES.add(new BarrierESP());
+        MODULES.add(new PortalESP());
+        MODULES.add(new XRay());
+        MODULES.add(new Search());
+        MODULES.add(new NoFireOverlay());
+        MODULES.add(new NoVignette());
+        MODULES.add(new NoFog());
+        MODULES.add(new NoWeather());
+        MODULES.add(new AntiBlind());
+        MODULES.add(new NoLevitation());
+        MODULES.add(new NoShieldOverlay());
+        // --- movement (round 2) ---
+        MODULES.add(new Blink());
+        MODULES.add(new Timer());
+        MODULES.add(new SafeWalk());
+        MODULES.add(new Scaffold());
+        MODULES.add(new NoClip());
+        MODULES.add(new Dolphin());
+        MODULES.add(new InvWalk());
+        MODULES.add(new Sneak());
+        MODULES.add(new AutoWalk());
+        MODULES.add(new NoSlowdown());
+        // --- utility ---
+        MODULES.add(new AutoEat());
+        MODULES.add(new AutoFish());
+        MODULES.add(new AutoTool());
+        MODULES.add(new AutoSwitch());
+        MODULES.add(new AutoDrop());
+        MODULES.add(new Restock());
+        MODULES.add(new VeinMiner());
+        MODULES.add(new AutoLeave());
+        MODULES.add(new AntiSpam());
+        MODULES.add(new Panic());
     }
 
     public static List<Module> all() { return MODULES; }

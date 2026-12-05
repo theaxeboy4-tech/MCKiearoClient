@@ -4,6 +4,8 @@ import com.kiearo.client.commands.ActivationCommand;
 import com.kiearo.client.config.ClientConfig;
 import com.kiearo.client.keybinds.KeybindHandler;
 import com.kiearo.client.modules.ModuleManager;
+import com.kiearo.client.modules.render.ESPRenderer;
+import com.kiearo.client.modules.utility.ChatFilter;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -19,6 +21,8 @@ public class KiearoClient implements ClientModInitializer {
         ModuleManager.init();
         ModuleManager.applyConfig();
         ActivationCommand.register();
+        ESPRenderer.register();
+        ChatFilter.register();
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             try { ModuleManager.preTick(client); }
             catch (Throwable t) { LOG.error("Pre-tick error", t); }
