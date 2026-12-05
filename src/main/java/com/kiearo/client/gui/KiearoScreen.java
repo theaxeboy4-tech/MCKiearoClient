@@ -15,6 +15,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,6 +41,7 @@ public class KiearoScreen extends Screen {
     private boolean searchFocused;
     private Module settingsModule;
     private boolean listening;
+    private final java.util.Set<Integer> listenIgnore = new java.util.HashSet<>();
     private String status = "";
     private long statusUntil;
     private Setting dragSetting;
@@ -177,6 +179,7 @@ public class KiearoScreen extends Screen {
         alpha = e;
         int slide = (int) ((1f - e) * 18);
         hits.clear();
+        tickKeyCapture();
         boolean modal = settingsModule != null;
         boolean live = !closing;
 
@@ -297,7 +300,7 @@ public class KiearoScreen extends Screen {
         bordered(g, bx, y + 1, bw, 16, 4, listening ? RED : OFF, listening ? DARKRED : PANEL);
         String kl = listening ? "Press a key..." : (m.getKey() > 0 ? KeyNames.name(m.getKey()) : "NONE");
         ctext(g, kl, bx + bw / 2, y + 5, WHITE);
-        if (live) hit(bx, y, bw, 18, () -> { listening = true; setStatus("Esc = cancel, Backspace = clear"); },
+        if (live) hit(bx, y, bw, 18, () -> { startListening(); },
                 () -> { m.setKey(-1); listening = false; setStatus("Keybind cleared"); });
         y += 24;
 
@@ -396,17 +399,9 @@ public class KiearoScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent e) {
         int key = e.key();
-        if (listening && settingsModule != null) {
-            listening = false;
-            if (key == 256) { setStatus("Cancelled"); return true; }
-            if (key == 259 || key == 261) { settingsModule.setKey(-1); setStatus("Keybind cleared"); return true; }
-            if (key == ClientConfig.data.guiKey) { setStatus("Reserved for the GUI"); return true; }
-            Module other = KeybindHandler.conflict(key, settingsModule);
-            if (other != null) { setStatus("Already used by " + other.getName()); return true; }
-            settingsModule.setKey(key);
-            setStatus("Bound to " + KeyNames.name(key));
-            return true;
-        }
+        // While listening for a keybind, capture happens in tickKeyCapture() (called from render()),
+        // using the same raw-GLFW read the runtime toggle uses, so recorded keys always match later.
+        if (listening) return true;
         if (key == 256) {
             if (settingsModule != null) closeSettings(); else onClose();
             return true;
@@ -417,6 +412,53 @@ public class KiearoScreen extends Screen {
             return true;
         }
         return super.keyPressed(e);
+    }
+
+    private static final int[] CAPTURABLE_KEYS = buildCapturableKeys();
+    private static int[] buildCapturableKeys() {
+        java.util.List<Integer> l = new java.util.ArrayList<>();
+        for (int k = 32; k <= 96; k++) l.add(k);
+        for (int k = 256; k <= 269; k++) l.add(k);
+        for (int k = 280; k <= 284; k++) l.add(k);
+        for (int k = 290; k <= 301; k++) l.add(k);
+        for (int k = 320; k <= 336; k++) l.add(k);
+        for (int k = 340; k <= 348; k++) l.add(k);
+        int[] out = new int[l.size()];
+        for (int i = 0; i < out.length; i++) out[i] = l.get(i);
+        return out;
+    }
+
+    private void startListening() {
+        listening = true;
+        listenIgnore.clear();
+        long handle = Minecraft.getInstance().getWindow().handle();
+        // Ignore whatever is already held (e.g. the mouse-click itself, or a stuck modifier)
+        // so we only react to a NEW key press made after opening the capture prompt.
+        for (int k : CAPTURABLE_KEYS) {
+            if (GLFW.glfwGetKey(handle, k) == GLFW.GLFW_PRESS) listenIgnore.add(k);
+        }
+        setStatus("Esc = cancel, Backspace = clear");
+    }
+
+    /** Polls the raw keyboard, exactly like KeybindHandler does at runtime, so capture and
+     *  playback are always talking about the same key numbering. */
+    private void tickKeyCapture() {
+        if (!listening || settingsModule == null) return;
+        long handle = Minecraft.getInstance().getWindow().handle();
+        for (int key : CAPTURABLE_KEYS) {
+            boolean pressed = GLFW.glfwGetKey(handle, key) == GLFW.GLFW_PRESS;
+            if (!pressed) { listenIgnore.remove(key); continue; }
+            if (listenIgnore.contains(key)) continue; // was already down when we started listening
+            listening = false;
+            if (key == 256) { setStatus("Cancelled"); return; }
+            if (key == 259 || key == 261) { settingsModule.setKey(-1); setStatus("Keybind cleared"); return; }
+            if (key == ClientConfig.data.guiKey) { setStatus("Reserved for the GUI"); return; }
+            Module other = KeybindHandler.conflict(key, settingsModule);
+            if (other != null) { setStatus("Already used by " + other.getName()); return; }
+            settingsModule.setKey(key);
+            setStatus("Bound to " + KeyNames.name(key));
+            return;
+        }
     }
 
     @Override
