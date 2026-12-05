@@ -16,13 +16,29 @@ jobs:
       - name: Diagnose rendering API locations (only matters if build failed)
         if: always()
         run: |
-          echo "--- Searching cached jars for rendering classes ---"
+          echo "--- Top-level classes directly in net/minecraft/client/renderer/ ---"
           find ~/.gradle/caches -iname "*.jar" 2>/dev/null | while read f; do
-            unzip -l "$f" 2>/dev/null | grep -iE "WorldRenderEvents\.class|WorldRenderContext\.class" | sed "s|^|$f -> |"
+            match=$(unzip -l "$f" 2>/dev/null | grep -E "net/minecraft/client/renderer/[A-Za-z0-9_$]+\.class$")
+            if [ -n "$match" ]; then
+              echo "=== $f ==="
+              echo "$match"
+            fi
           done
-          echo "--- RenderType / RenderLayer candidates ---"
+          echo "--- Any class anywhere containing 'RenderType' or 'RenderLayer' in its path ---"
           find ~/.gradle/caches -iname "*.jar" 2>/dev/null | while read f; do
-            unzip -l "$f" 2>/dev/null | grep -iE "net/minecraft/client/renderer/RenderType\.class|net/minecraft/client/renderer/RenderLayer\.class" | sed "s|^|$f -> |"
+            match=$(unzip -l "$f" 2>/dev/null | grep -iE "RenderType|RenderLayer")
+            if [ -n "$match" ]; then
+              echo "=== $f ==="
+              echo "$match"
+            fi
+          done
+          echo "--- Any class anywhere containing 'RenderPipeline' in its path ---"
+          find ~/.gradle/caches -iname "*.jar" 2>/dev/null | while read f; do
+            match=$(unzip -l "$f" 2>/dev/null | grep -iE "RenderPipeline")
+            if [ -n "$match" ]; then
+              echo "=== $f ==="
+              echo "$match"
+            fi
           done
       - uses: actions/upload-artifact@v4
         if: always()
