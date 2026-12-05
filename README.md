@@ -12,3 +12,8 @@ GUI + real modules come in Stage 3/4.
 ## Test
 Join a world, type `/cheat <code>`. You should see CORRECT / WRONG.
 Config: `.minecraft/config/kiearo-client.json`.
+
+
+Hello this is idjmic and Kiearo himself speaking and basically this is a
+new minecraft client ( Hasn't tested vs anticheat )
+Works i think.... 😭 Enjoy dawg
