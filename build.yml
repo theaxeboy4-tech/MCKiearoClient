@@ -1,0 +1,37 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.2.0
+      - run: gradle build --stacktrace
+      - name: Diagnose rendering method signatures (only matters if build failed)
+        if: always()
+        run: |
+          set +e
+          MCJAR=$(find ~/.gradle/caches/fabric-loom/minecraftMaven -iname "minecraft-merged-*.jar" 2>/dev/null | grep -v intermediary | head -1)
+          echo "Using jar: $MCJAR"
+          echo "--- RenderType methods (lines-related) ---"
+          javap -cp "$MCJAR" net.minecraft.client.renderer.rendertype.RenderType 2>&1 | grep -i "lines\|public static"
+          echo "--- RenderPipelines (LINES constant?) ---"
+          javap -cp "$MCJAR" net.minecraft.client.renderer.RenderPipelines 2>&1 | grep -i "line"
+          echo "--- MultiBufferSource.BufferSource methods ---"
+          javap -cp "$MCJAR" "net.minecraft.client.renderer.MultiBufferSource\$BufferSource" 2>&1
+          echo "--- VertexConsumer interface methods ---"
+          javap -cp "$MCJAR" com.mojang.blaze3d.vertex.VertexConsumer 2>&1
+          echo "--- done ---"
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Kiearo-client
+          path: build/libs/*.jar
+          if-no-files-found: ignore
