@@ -6,6 +6,7 @@ import com.kiearo.client.modules.combat.*;
 import com.kiearo.client.modules.creative.*;
 import com.kiearo.client.modules.movement.*;
 import com.kiearo.client.modules.movement2.*;
+import com.kiearo.client.modules.movement3.*;
 import com.kiearo.client.modules.render.*;
 import com.kiearo.client.modules.utility.*;
 import com.kiearo.client.modules.pvp2.*;
@@ -101,6 +102,8 @@ public class ModuleManager {
         MODULES.add(new AutoLeave());
         MODULES.add(new AntiSpam());
         MODULES.add(new Panic());
+        MODULES.add(new FastBreak());
+        MODULES.add(new FastPlace());
     }
 
     public static List<Module> all() { return MODULES; }
