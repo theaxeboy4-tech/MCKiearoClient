@@ -13,15 +13,6 @@ jobs:
         with:
           gradle-version: 9.2.0
       - run: gradle build --stacktrace
-      - name: Diagnose RenderTypes constants (always runs, build still succeeds either way)
-        if: always()
-        run: |
-          set +e
-          MCJAR=$(find ~/.gradle/caches/fabric-loom/minecraftMaven -iname "minecraft-merged-*.jar" 2>/dev/null | grep -v intermediary | head -1)
-          echo "--- RenderTypes public fields/methods containing 'LINE' ---"
-          javap -cp "$MCJAR" net.minecraft.client.renderer.rendertype.RenderTypes 2>&1 | grep -i line
-          echo "--- done ---"
-          exit 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
