@@ -13,34 +13,20 @@ jobs:
         with:
           gradle-version: 9.2.0
       - run: gradle build --stacktrace
-      - name: Diagnose rendering API locations (only matters if build failed)
+      - name: Diagnose ESP rendering API (always runs, build still succeeds either way)
         if: always()
         run: |
           set +e
-          echo "--- Top-level classes directly in net/minecraft/client/renderer/ ---"
-          find ~/.gradle/caches -iname "*.jar" 2>/dev/null | while read f; do
-            match=$(unzip -l "$f" 2>/dev/null | grep -E "net/minecraft/client/renderer/[A-Za-z0-9_$]+\.class$")
-            if [ -n "$match" ]; then
-              echo "=== $f ==="
-              echo "$match"
-            fi
-          done
-          echo "--- Any class anywhere containing 'RenderType' or 'RenderLayer' in its path ---"
-          find ~/.gradle/caches -iname "*.jar" 2>/dev/null | while read f; do
-            match=$(unzip -l "$f" 2>/dev/null | grep -iE "RenderType|RenderLayer")
-            if [ -n "$match" ]; then
-              echo "=== $f ==="
-              echo "$match"
-            fi
-          done
-          echo "--- Any class anywhere containing 'RenderPipeline' in its path ---"
-          find ~/.gradle/caches -iname "*.jar" 2>/dev/null | while read f; do
-            match=$(unzip -l "$f" 2>/dev/null | grep -iE "RenderPipeline")
-            if [ -n "$match" ]; then
-              echo "=== $f ==="
-              echo "$match"
-            fi
-          done
+          MCJAR=$(find ~/.gradle/caches/fabric-loom/minecraftMaven -iname "minecraft-merged-*.jar" 2>/dev/null | grep -v intermediary | head -1)
+          FABRICJAR=$(find ~/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-rendering-v1 -iname "*.jar" 2>/dev/null | head -1)
+          echo "MCJAR=$MCJAR"
+          echo "FABRICJAR=$FABRICJAR"
+          echo "--- WorldRenderContext interface (what methods does ctx actually have) ---"
+          javap -cp "$FABRICJAR:$MCJAR" net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext 2>&1
+          echo "--- RenderType static factory methods containing 'line' ---"
+          javap -cp "$MCJAR" net.minecraft.client.renderer.rendertype.RenderType 2>&1 | grep -i line
+          echo "--- RenderType full public method list (first 60 lines) ---"
+          javap -cp "$MCJAR" net.minecraft.client.renderer.rendertype.RenderType 2>&1 | head -60
           echo "--- done ---"
           exit 0
       - uses: actions/upload-artifact@v4
