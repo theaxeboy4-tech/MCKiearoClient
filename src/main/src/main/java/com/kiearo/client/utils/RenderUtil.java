@@ -1,33 +1,21 @@
 package com.kiearo.client.utils;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShapeRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 /**
- * Draws wireframe boxes through walls (ESP), using Mojang's own ShapeRenderer.renderLineBox
- * helper rather than building vertices by hand - this version of Minecraft requires each line
- * vertex to carry a line-width value (confirmed via FabricMC's public Yarn mappings for 1.21.11),
- * and ShapeRenderer already handles that internally.
+ * Draws wireframe boxes through walls (ESP) using Minecraft's own 1.21.11 "Gizmos" debug-drawing
+ * system (confirmed via Mojang's own public migration notes for this exact version). Gizmos can
+ * be submitted from ordinary per-tick code - no camera math, no vertex building, no separate
+ * render hook required, which removes the whole previous source of crashes.
  */
 public class RenderUtil {
-    public static void box(WorldRenderContext ctx, AABB box, float r, float g, float b, float a) {
-        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().position();
-        PoseStack pose = ctx.matrices();
-        if (pose == null) return;
-        pose.pushPose();
-        pose.translate(-cam.x, -cam.y, -cam.z);
-        MultiBufferSource.BufferSource src = (MultiBufferSource.BufferSource) ctx.consumers();
-        if (src == null) { pose.popPose(); return; }
-        VertexConsumer vc = src.getBuffer(RenderTypes.LINES);
-        ShapeRenderer.renderLineBox(pose.last(), vc, box, r, g, b, a);
-        src.endBatch(RenderTypes.LINES);
-        pose.popPose();
+    public static void box(AABB box, float r, float g, float b) {
+        int color = 0xFF000000
+                | ((int) (r * 255) & 0xFF) << 16
+                | ((int) (g * 255) & 0xFF) << 8
+                | ((int) (b * 255) & 0xFF);
+        Gizmos.cuboid(box, GizmoStyle.stroke(color));
     }
 }
