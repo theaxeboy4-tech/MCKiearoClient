@@ -16,17 +16,17 @@ public class FastBreak extends Module {
 
     @Override
     public void onTick(Minecraft mc) {
-        var cur = mc.player.getEffect(MobEffects.DIG_SPEED);
+        var cur = mc.player.getEffect(MobEffects.HASTE);
         int lvl = (int) level.get() - 1;
         if (cur == null || cur.getAmplifier() != lvl || cur.getDuration() < 400) {
-            mc.player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 100000, lvl, false, false));
+            mc.player.addEffect(new MobEffectInstance(MobEffects.HASTE, 100000, lvl, false, false));
         }
-        if (clearFatigue.bool()) mc.player.removeEffect(MobEffects.DIG_SLOWDOWN);
+        if (clearFatigue.bool()) mc.player.removeEffect(MobEffects.MINING_FATIGUE);
     }
 
     @Override
     protected void onDisable() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) mc.player.removeEffect(MobEffects.DIG_SPEED);
+        if (mc.player != null) mc.player.removeEffect(MobEffects.HASTE);
     }
 }
