@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class RenderUtil {
     public static void box(WorldRenderContext ctx, AABB box, float r, float g, float b, float a) {
-        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         PoseStack pose = ctx.matrices();
         if (pose == null) return;
         pose.pushPose();
